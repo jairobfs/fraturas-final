@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Interativo de Fraturas Ósseas | Neon Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-green: #39ff14;
+            --neon-purple: #bf00ff;
+            --neon-yellow: #ffff00;
+            --dark-bg: #0a0a1a;
+            --darker-bg: #050510;
+            --card-bg: rgba(15, 15, 35, 0.8);
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: #e0e0ff;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 243, 255, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 85% 30%, rgba(191, 0, 255, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 50% 80%, rgba(255, 0, 255, 0.05) 0%, transparent 20%);
+        }
+        
+        .neon-border {
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            box-shadow: 
+                0 0 5px rgba(0, 243, 255, 0.5),
+                inset 0 0 5px rgba(0, 243, 255, 0.3);
+        }
+        
+        .neon-text-blue {
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue), 0 0 10px var(--neon-blue);
+        }
+        
+        .neon-text-pink {
+            color: var(--neon-pink);
+            text-shadow: 0 0 5px var(--neon-pink), 0 0 10px var(--neon-pink);
+        }
+        
+        .neon-text-green {
+            color: var(--neon-green);
+            text-shadow: 0 0 5px var(--neon-green), 0 0 10px var(--neon-green);
+        }
+        
+        .neon-text-purple {
+            color: var(--neon-purple);
+            text-shadow: 0 0 5px var(--neon-purple), 0 0 10px var(--neon-purple);
+        }
+        
+        .neon-text-yellow {
+            color: var(--neon-yellow);
+            text-shadow: 0 0 5px var(--neon-yellow), 0 0 10px var(--neon-yellow);
+        }
+        
+        .nav-link {
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-blue);
+            transition: width 0.3s;
+        }
+        
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+            box-shadow: 0 0 8px var(--neon-blue);
+        }
+        
+        .nav-link.active {
+            color: var(--neon-blue);
+        }
+        
+        .tab-button {
+            transition: all 0.3s;
+            background: rgba(15, 15, 35, 0.5);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+        }
+        
+        .tab-button.active {
+            background: rgba(0, 243, 255, 0.2);
+            color: white;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        
+        .glow {
+            filter: drop-shadow(0 0 5px currentColor);
+        }
+        
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 243, 255, 0.2);
+        }
+        
+        .bone-region {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: absolute;
+            border-radius: 4px;
+        }
+        
+        .bone-region:hover {
+            filter: brightness(1.5);
+            box-shadow: 0 0 15px currentColor;
+            z-index: 10;
+        }
+        
+        .bone-region.active {
+            filter: brightness(1.8);
+            box-shadow: 0 0 20px currentColor;
+            z-index: 20;
+        }
+        
+        select {
+            background: var(--card-bg);
+            color: white;
+            border: 1px solid var(--neon-blue);
+            border-radius: 6px;
+            padding: 8px 12px;
+        }
+        
+        select:focus {
+            outline: none;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+        }
+        
+        .healing-arrow {
+            animation: arrowPulse 2s infinite;
+        }
+        
+        @keyframes arrowPulse {
+            0% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 0.3; transform: scale(1); }
+        }
+        
+        .anatomy-btn {
+            transition: all 0.3s;
+            padding: 6px 12px;
+            margin: 4px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            border: 1px solid transparent;
+        }
+        
+        .anatomy-btn:hover, .anatomy-btn.active {
+            transform: translateY(-2px);
+            border-color: currentColor;
+            box-shadow: 0 0 10px currentColor;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-stack {
+                flex-direction: column;
+            }
+            
+            .healing-arrow {
+                transform: rotate(90deg);
+                margin: 10px 0;
+            }
+            
+            .bone-region {
+                font-size: 0.7rem;
+                padding: 2px 4px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <header class="bg-[#050510] shadow-lg sticky top-0 z-50 neon-border">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <h1 class="text-xl md:text-2xl font-bold neon-text-blue">Guia de Fraturas Ósseas <span class="text-xs neon-text-pink">NEON EDITION</span></h1>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#intro" class="nav-link text-gray-300 hover:text-teal-300 font-semibold pb-1 active">Início</a>
+                    <a href="#classificacao" class="nav-link text-gray-300 hover:text-teal-300 font-semibold pb-1">Classificação</a>
+                    <a href="#cicatrizacao" class="nav-link text-gray-300 hover:text-teal-300 font-semibold pb-1">Cicatrização</a>
+                    <a href="#diagnostico" class="nav-link text-gray-300 hover:text-teal-300 font-semibold pb-1">Diagnóstico</a>
+                    <a href="#tratamento" class="nav-link text-gray-300 hover:text-teal-300 font-semibold pb-1">Tratamento</a>
+                </div>
+                <div class="md:hidden">
+                    <select id="mobile-nav" class="text-white">
+                        <option value="#intro">Início</option>
+                        <option value="#classificacao">Classificação</option>
+                        <option value="#cicatrizacao">Cicatrização</option>
+                        <option value="#diagnostico">Diagnóstico</option>
+                        <option value="#tratamento">Tratamento</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        <section id="intro" class="scroll-mt-20">
+            <div class="card p-6 md:p-8">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white mb-4">O Que é uma Fratura?</h2>
+                        <p class="text-lg text-gray-300 mb-4">
+                            Fratura é a perda da continuidade de um osso, resultando em uma descontinuidade mecânica. Pode ser causada por trauma de alta energia, estresse repetitivo (fraturas por estresse) ou condições patológicas que enfraquecem a estrutura óssea.
+                        </p>
+                        <p class="text-gray-300">Este guia interativo explora a anatomia, classificação, processo de cicatrização e tratamento das fraturas, transformando informações médicas complexas em um formato visual avançado e compreensível.</p>
+                    </div>
+                    <div class="relative w-full max-w-sm mx-auto p-4">
+                        <h3 class="text-xl font-semibold text-center neon-text-green mb-2">Anatomia de um Osso Longo</h3>
+                        <p class="text-sm text-center text-gray-400 mb-4">Interaja com as regiões para explorar a estrutura óssea</p>
+                        
+                        <div class="flex flex-wrap justify-center mb-4">
+                            <button class="anatomy-btn active" data-region="all" style="color: var(--neon-blue); background: rgba(0, 243, 255, 0.1);">Todas</button>
+                            <button class="anatomy-btn" data-region="epifise_proximal" style="color: var(--neon-green); background: rgba(57, 255, 20, 0.1);">Epífise Proximal</button>
+                            <button class="anatomy-btn" data-region="fise_proximal" style="color: var(--neon-yellow); background: rgba(255, 255, 0, 0.1);">Fise Proximal</button>
+                            <button class="anatomy-btn" data-region="metafise_proximal" style="color: var(--neon-purple); background: rgba(191, 0, 255, 0.1);">Metáfise Proximal</button>
+                            <button class="anatomy-btn" data-region="diafise" style="color: var(--neon-blue); background: rgba(0, 243, 255, 0.1);">Diáfise</button>
+                            <button class="anatomy-btn" data-region="metafise_distal" style="color: var(--neon-purple); background: rgba(191, 0, 255, 0.1);">Metáfise Distal</button>
+                            <button class="anatomy-btn" data-region="fise_distal" style="color: var(--neon-yellow); background: rgba(255, 255, 0, 0.1);">Fise Distal</button>
+                            <button class="anatomy-btn" data-region="epifise_distal" style="color: var(--neon-green); background: rgba(57, 255, 20, 0.1);">Epífise Distal</button>
+                        </div>
+                        
+                        <div id="bone-anatomy" class="relative h-96 mx-auto">
+                            <canvas id="boneAnatomyCanvas" class="w-full h-full glow" style="filter: drop-shadow(0 0 10px rgba(0, 243, 255, 0.5))"></canvas>
+                            
+                            <!-- Regiões anatômicas interativas -->
+                            <div data-region="epifise_proximal" class="bone-region" style="top: 4%; left: 25%; width: 50%; height: 12%; background: rgba(57, 255, 20, 0.2); border: 1px solid #39ff14;" title="Epífise Proximal"></div>
+                            <div data-region="fise_proximal" class="bone-region" style="top: 16%; left: 30%; width: 40%; height: 4%; background: rgba(255, 255, 0, 0.2); border: 1px solid #ffff00;" title="Fise Proximal (Placa de Crescimento)"></div>
+                            <div data-region="metafise_proximal" class="bone-region" style="top: 20%; left: 28%; width: 44%; height: 10%; background: rgba(191, 0, 255, 0.2); border: 1px solid #bf00ff;" title="Metáfise Proximal"></div>
+                            <div data-region="diafise" class="bone-region" style="top: 30%; left: 20%; width: 60%; height: 40%; background: rgba(0, 243, 255, 0.2); border: 1px solid #00f3ff;" title="Diáfise"></div>
+                            <div data-region="metafise_distal" class="bone-region" style="top: 70%; left: 28%; width: 44%; height: 10%; background: rgba(191, 0, 255, 0.2); border: 1px solid #bf00ff;" title="Metáfise Distal"></div>
+                            <div data-region="fise_distal" class="bone-region" style="top: 80%; left: 30%; width: 40%; height: 4%; background: rgba(255, 255, 0, 0.2); border: 1px solid #ffff00;" title="Fise Distal (Placa de Crescimento)"></div>
+                            <div data-region="epifise_distal" class="bone-region" style="top: 84%; left: 25%; width: 50%; height: 12%; background: rgba(57, 255, 20, 0.2); border: 1px solid #39ff14;" title="Epífise Distal"></div>
+                        </div>
+                        
+                        <div id="anatomy-info-box" class="mt-4 p-4 bg-[rgba(15,15,35,0.7)] rounded-lg min-h-[100px] text-center transition-all duration-300 border border-[#00f3ff]">
+                            <h4 id="anatomy-title" class="font-bold neon-text-blue mb-2">Anatomia do Osso Longo</h4>
+                            <p id="anatomy-text" class="text-sm text-gray-300">Passe o mouse ou clique sobre as regiões coloridas para explorar a anatomia detalhada de um osso longo.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="classificacao" class="mt-12 md:mt-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-white mb-6 text-center section-title">Classificação das Fraturas</h2>
+            <p class="max-w-3xl mx-auto text-center text-gray-400 mb-8">
+                As fraturas são classificadas de acordo com diversos critérios: padrão da fratura, localização, desvio, envolvimento articular e integridade de partes moles. Explore as categorias para entender os diferentes tipos.
+            </p>
+            <div class="card p-6 md:p-8">
+                <div class="grid lg:grid-cols-2 gap-8 items-start">
+                    <div class="flex flex-col">
+                         <h3 class="text-xl font-semibold neon-text-purple mb-4 text-center">Visualização Interativa do Traço da Fratura</h3>
+                        <div class="chart-container relative w-full max-w-xs mx-auto h-96">
+                            <canvas id="fractureTypeCanvas" class="glow" style="filter: drop-shadow(0 0 8px rgba(255,0,255,0.5))"></canvas>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-2 mt-4">
+                            <button class="fracture-btn tab-button px-3 py-2 text-sm font-medium rounded-md" data-type="transversa" style="color: #39ff14;">Transversa</button>
+                            <button class="fracture-btn tab-button px-3 py-2 text-sm font-medium rounded-md" data-type="obliqua" style="color: #00f3ff;">Oblíqua</button>
+                            <button class="fracture-btn tab-button px-3 py-2 text-sm font-medium rounded-md" data-type="espiral" style="color: #bf00ff;">Espiral</button>
+                             <button class="fracture-btn tab-button px-3 py-2 text-sm font-medium rounded-md" data-type="cominutiva" style="color: #ff00ff;">Cominutiva</button>
+                            <button class="fracture-btn tab-button px-3 py-2 text-sm font-medium rounded-md" data-type="longitudinal" style="color: #ffff00;">Longitudinal</button>
+                        </div>
+                    </div>
+                    <div class="mt-8 lg:mt-0">
+                        <h3 class="text-xl font-semibold neon-text-purple mb-4">Descrição e Outras Classificações</h3>
+                        <div id="fracture-info-box" class="p-4 bg-[rgba(15,15,35,0.7)] rounded-lg min-h-[150px] mb-6 fade-in border border-[#bf00ff]">
+                            <h4 id="fracture-title" class="font-bold neon-text-green text-lg">Selecione um tipo</h4>
+                            <p id="fracture-text" class="text-gray-300 mt-2">Clique nos botões para ver uma representação visual e a descrição do traço da fratura.</p>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-semibold neon-text-yellow">Comprometimento Articular</h4>
+                                <p class="text-sm text-gray-400 mt-2"><span class="font-bold neon-text-green">Intra-articular:</span> A fratura estende-se até a superfície articular. Requer redução anatômica precisa para restaurar a congruência articular và prevenir artrose pós-traumática.</p>
+                                <p class="text-sm text-gray-400"><span class="font-bold neon-text-green">Extra-articular:</span> A fratura não envolve a superfície articular. O tratamento é geralmente menos complexo.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold neon-text-yellow mt-4">Integridade de Partes Moles</h4>
+                                <p class="text-sm text-gray-400 mt-2"><span class="font-bold neon-text-green">Fechada:</span> A pele sobre a fratura permanece intacta. Menor risco de infecção, mas pode apresentar síndrome compartimental.</p>
+                                <p class="text-sm text-gray-400"><span class="font-bold neon-text-green">Aberta (Exposta):</span> Há comunicação entre o foco de fratura e o meio externo através de uma solução de continuidade da pele. Classificada pelo sistema de Gustilo-Anderson, com risco significativo de infecção e complicações.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cicatrizacao" class="mt-12 md:mt-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-white mb-6 text-center section-title">O Processo de Cicatrização Óssea</h2>
+            <p class="max-w-3xl mx-auto text-center text-gray-400 mb-8">
+               A consolidação óssea é um processo biológico complexo que pode ocorrer por consolidação primária (contato direto) ou secundária (formaçao de calo). Explore cada fase para entender como o osso se regenera.
+            </p>
+            <div class="card p-6 md:p-8">
+                <div class="flex flex-col md:flex-row justify-center items-center gap-4 mb-8 mobile-stack">
+                     <button class="healing-phase-btn tab-button px-4 py-2 font-semibold rounded-md w-full md:w-auto text-center active" data-phase="inflamatoria" style="color: #ff00ff;">1. Fase Inflamatória</button>
+                    <span class="healing-arrow text-2xl neon-text-blue hidden md:block">→</span>
+                    <span class="healing-arrow text-2xl neon-text-blue md:hidden">↓</span>
+                    <button class="healing-phase-btn tab-button px-4 py-2 font-semibold rounded-md w-full md:w-auto text-center" data-phase="reparadora" style="color: #39ff14;">2. Fase Reparadora</button>
+                    <span class="healing-arrow text-2xl neon-text-blue hidden md:block">→</span>
+                    <span class="healing-arrow text-2xl neon-text-blue md:hidden">↓</span>
+                    <button class="healing-phase-btn tab-button px-4 py-2 font-semibold rounded-md w-full md:w-auto text-center" data-phase="remodelacao" style="color: #00f3ff;">3. Fase de Remodelação</button>
+                </div>
+                <div class="grid lg:grid-cols-2 gap-8 items-center">
+                    <div id="healing-info-box" class="fade-in">
+                        <h3 id="healing-title" class="text-2xl font-bold neon-text-green mb-3"></h3>
+                        <p id="healing-text" class="text-gray-300"></p>
+                        <div id="healing-timeline" class="mt-4 text-sm text-gray-400"></div>
+                    </div>
+                    <div class="chart-container relative w-full max-w-xs mx-auto h-96">
+                        <canvas id="healingCanvas" class="glow" style="filter: drop-shadow(0 0 8px rgba(57,255,20,0.5))"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="diagnostico" class="mt-12 md:mt-16 scroll-mt-20">
+             <h2 class="text-3xl font-bold text-white mb-6 text-center section-title">Sinais, Sintomas e Diagnóstico</h2>
+             <p class="max-w-3xl mx-auto text-center text-gray-400 mb-8">
+                O diagnóstico de fraturas baseia-se na anamnese, exame físico e exames de imagem. O reconhecimento precoce de complicações é fundamental para um desfecho favorável.
+            </p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="card p-6 md:p-8">
+                    <h3 class="text-2xl font-bold neon-text-pink mb-4">Sinais e Sintomas Comuns</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start"><span class="neon-text-green mr-3 mt-1 text-xl">●</span><div><strong class="text-white">Dor intensa:</strong> Piora com a movimentação ou carga sobre o membro afetado.</div></li>
+                        <li class="flex items-start"><span class="neon-text-green mr-3 mt-1 text-xl">●</span><div><strong class="text-white">Incapacidade funcional:</strong> Dificuldade ou impossibilidade de usar o membro afetado.</div></li>
+                        <li class="flex items-start"><span class="neon-text-green mr-3 mt-1 text-xl">●</span><div><strong class="text-white">Deformidade:</strong> Alteração no contorno normal do membro (angulação, encurtamento, rotação).</div></li>
+                         <li class="flex items-start"><span class="neon-text-green mr-3 mt-1 text-xl">●</span><div><strong class="text-white">Edema e equimose:</strong> Inchaço e extravasamento sanguíneo para tecidos adjacentes.</div></li>
+                        <li class="flex items-start"><span class="neon-text-green mr-3 mt-1 text-xl">●</span><div><strong class="text-white">Crepitação óssea:</strong> Sensação tátil ou sonora de fragmentos ósseos rangendo.</div></li>
+                    </ul>
+                     <h3 class="text-2xl font-bold neon-text-pink mt-8 mb-4">Complicações</h3>
+                     <p class="text-gray-300">As fraturas podem apresentar complicações imediatas (lesão vascular, nervosa, síndrome compartimental), precoces (embolia gordurosa, infecção) e tardias (consolidação viciosa, pseudoartrose, osteomielite, artrose pós-traumática).</p>
+                </div>
+                <div class="card p-6 md:p-8">
+                    <h3 class="text-2xl font-bold neon-text-pink mb-4">Diagnóstico por Imagem</h3>
+                    <p class="text-gray-300 mb-4">O diagnóstico é confirmado por exames de imagem. A radiografia simples em pelo menos duas incidências ortogonais é o padrão-ouro inicial. Tomografia computadorizada e ressonância magnética podem ser necessárias para avaliação de fraturas complexas.</p>
+                    <div class="chart-container relative w-full max-w-xs mx-auto h-80 border-2 border-dashed border-[#00f3ff] rounded-lg bg-[rgba(15,15,35,0.5)]">
+                        <canvas id="radiographyCanvas" class="glow" style="filter: drop-shadow(0 0 5px rgba(0,243,255,0.5))"></canvas>
+                    </div>
+                     <div class="flex justify-center gap-4 mt-4">
+                        <button id="ap-view-btn" class="view-btn tab-button px-4 py-2 font-semibold rounded-md active" style="color: #00f3ff;">Visão AP</button>
+                        <button id="profile-view-btn" class="view-btn tab-button px-4 py-2 font-semibold rounded-md" style="color: #00f3ff;">Visão Perfil</button>
+                    </div>
+                    <p id="radiography-info" class="text-center mt-2 text-sm text-gray-400">Simulação de uma fratura oblíqua na visão Anteroposterior (AP).</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="tratamento" class="mt-12 md:mt-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-white mb-6 text-center section-title">Princípios de Tratamento</h2>
+             <p class="max-w-3xl mx-auto text-center text-gray-400 mb-8">
+                O tratamento das fraturas baseia-se nos princípios de redução, imobilização e reabilitação. A abordagem pode ser conservadora ou cirúrgica, dependendo das características da fratura e do paciente.
+            </p>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold neon-text-green mb-3">Controle da Dor</h3>
+                    <p class="text-gray-300 mb-4">Analgesia adequada é essencial. Inclui medidas farmacológicas (AINEs, opioides) e não farmacológicas (imobilização, crioterapia, elevação do membro). Bloqueios nervosos periféricos podem ser utilizados em casos selecionados.</p>
+                    <div class="chart-container relative w-full h-32 mx-auto">
+                        <canvas id="painControlCanvas"></canvas>
+                    </div>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold neon-text-green mb-3">Imobilização</h3>
+                    <p class="text-gray-300 mb-4">A imobilização prevem desvio secundário, alivia a dor e cria ambiente favorável para a consolidação. Pode ser realizada com talas, gesso, órteses ou fixadores externos.</p>
+                    <div class="chart-container relative w-full h-32 mx-auto">
+                        <canvas id="castCanvas"></canvas>
+                    </div>
+                     <p class="text-center mt-2 text-sm text-gray-400">Imobilização gessada</p>
+                </div>
+                <div class="card p-6 md:col-span-2 lg:col-span-1">
+                    <h3 class="text-xl font-bold neon-text-green mb-3">Fixação Cirúrgica</h3>
+                    <p class="text-gray-300 mb-4">Indicada para fraturas instáveis, intra-articulares ou com falha do tratamento conservador. Inclui osteossíntese com placas e parafusos, hastes intramedulares e fixadores externos.</p>
+                     <div class="flex justify-around gap-4">
+                        <div class="text-center">
+                            <div class="chart-container relative w-24 h-32 mx-auto">
+                                <canvas id="internalFixationCanvas"></canvas>
+                            </div>
+                            <p class="mt-2 text-sm text-gray-400">Osteossíntese Interna</p>
+                        </div>
+                         <div class="text-center">
+                            <div class="chart-container relative w-24 h-32 mx-auto">
+                                <canvas id="externalFixationCanvas"></canvas>
+                            </div>
+                            <p class="mt-2 text-sm text-gray-400">Fixação Externa</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-[#050510] text-white mt-16 neon-border">
+        <div class="container mx-auto px-6 py-4 text-center">
+            <p class="neon-text-blue">Este é um material educacional interativo. Consulte sempre um profissional de saúde para diagnósticos e tratamentos.</p>
+            <p class="text-sm text-gray-400 mt-2">&copy; 2025 Guia de Fraturas Ósseas - Neon Edition. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // Dados atualizados e expandidos da anatomia óssea
+    const anatomyData = {
+        all: { 
+            title: 'Anatomia do Osso Longo', 
+            text: 'Os ossos longos são constituídos por diáfise (corpo), epífises (extremidades), metáfises (regiões de transição) e, em ossos imaturos, as fisas (placas de crescimento). A diáfise é composta principalmente por osso compacto, enquanto as epífises contêm osso esponjoso recoberto por cartilagem articular.' 
+        },
+        epifise_proximal: { 
+            title: 'Epífise Proximal', 
+            text: 'Extremidade articular proximal do osso, recoberta por cartilagem hialina. Rica em osso esponjoso (trabecular) com baixa densidade cortical. Local de inserção de ligamentos e tendões. Contém a medula óssea vermelha, responsável pela hematopoese.' 
+        },
+        fise_proximal: { 
+            title: 'Fise Proximal (Placa de Crescimento)', 
+            text: 'Camada de cartilagem hialina localizada entre a epífise e a metáfise em ossos imaturos. Responsável pelo crescimento longitudinal do osso. É vulnerável a lesões que podem resultar em distúrbios do crescimento. Ossifica após a puberdade, formando a linha epifisária.' 
+        },
+        metafise_proximal: { 
+            title: 'Metáfise Proximal', 
+            text: 'Região de transição entre a fise e a diáfise. Composta por osso esponjoso com delgada camada cortical. Área de alta atividade metabólica e remodelação óssea. Comum local de fraturas em crianças e de infecções como a osteomielite.' 
+        },
+        diafise: { 
+            title: 'Diáfise', 
+            text: 'Corpo principal do osso longo. Composta principalmente por osso cortical denso (compacto) com cavidade medular central contendo medula óssea amarela (tecido adiposo). Fornece a maior parte da resistência estrutural ao osso. Vascularização predominantemente via artéria nutrícia.' 
+        },
+        metafise_distal: { 
+            title: 'Metáfise Distal', 
+            text: 'Região de transição entre a diáfise e a fise distal. Similar à metáfise proximal, com osso esponjoso revestido por fina camada cortical. Área de remodelação óssea ativa durante o crescimento.' 
+        },
+        fise_distal: { 
+            title: 'Fise Distal (Placa de Crescimento)', 
+            text: 'Camada de cartilagem hialina localizada entre a metáfise e a epífise distais. Responsável pelo crescimento longitudinal do osso na extremidade distal. Como a fise proximal, é vulnerável a lesões traumáticas durante a infância e adolescência.' 
+        },
+        epifise_distal: { 
+            title: 'Epífise Distal', 
+            text: 'Extremidade articular distal do osso. Estrutura semelhante à epífise proximal, com osso esponjoso recoberto por cartilagem articular. Participa na formação da articulação e distribuição de cargas biomecânicas.' 
+        }
+    };
+    
+    // Dados de fratura
+    const fractureData = {
+        transversa: { 
+            title: 'Fratura Transversa', 
+            text: 'Traço de fratura perpendicular ao eixo longo do osso. Geralmente resultante de força de angulação ou trauma direto. Tendência a menor instabilidade quando não cominutiva. Pode requerer fixação com placa em neutralização.' 
+        },
+        obliqua: { 
+            title: 'Fratura Oblíqua', 
+            text: 'Traço de fratura em linha oblíqua ao eixo do osso. Resulta de forças combinadas de angulação e compressão. Pode apresentar certa instabilidade devido à tendência ao encurtamento. Fixação frequentemente requer tração intermitente e compressão.' 
+        },
+        espiral: { 
+            title: 'Fratura em Espiral', 
+            text: 'Traço de fratura helicoidal ao redor do eixo ósseo. Característica de mecanismo de torção. Geralmente instável com tendência ao encurtamento e rotação. Tratamento frequentemente requer fixação intramedular ou com placas de compressão.' 
+        },
+        cominutiva: { 
+            title: 'Fratura Cominutiva', 
+            text: 'Presença de três ou mais fragmentos ósseos. Resulta usualmente de traumas de alta energia. Alta instabilidade e desafio terapêutico. Pode requerer fixação com bridge plating ou fixador externo para preservar vascularização.' 
+        },
+        longitudinal: { 
+            title: 'Fratura Longitudinal', 
+            text: 'Traço de fratura paralelo ao eixo longo do osso. Relativamente rara, muitas vezes associada a traumatismos de lowa energia em ossos com estresse repetitivo. Pode ser estável ou instável dependendo da extensão.' 
+        }
+    };
+
+    // Dados de cicatrização
+    const healingData = {
+        inflamatoria: { 
+            title: 'Fase Inflamatória (Hematoma)', 
+            text: 'Inicia-se imediatamente após a fratura com formação de hematoma entre os fragmentos. Células inflamatórias migram para o local, liberando citocinas e fatores de crescimento. Ocorre necrose das extremidades ósseas seguidas por reabsorção osteoclástica. Esta fase dura aproximadamente 1 semana.',
+            timeline: 'Duração: 0-7 dias'
+        },
+        reparadora: { 
+            title: 'Fase Reparadora (Formação do Calo)', 
+            text: 'Caracterizada pela formação de tecido de granulação, seguido por calo mole (fibrocartilaginoso) e posteriormente calo duro (ósseo). Células mesenquimais diferenciam-se em osteoblastos e condroblastos. A angiogênese é crucial para fornecer nutrientes ao calo em formação. A imobilização adequada é essencial nesta fase.',
+            timeline: 'Duração: 2 semanas - 3 meses'
+        },
+        remodelacao: { 
+            title: 'Fase de Remodelação', 
+            text: 'Processo lento de substituição do osso imaturo (woven bone) por osso lamelar maduro. Orientado pelas linhas de estresse mecânico (Lei de Wolff). Osteoclastos reabsorvem o excesso de calo enquanto osteoblastos depositam novo osso organizado. Pode levar de meses a anos para conclusão.',
+            timeline: 'Duração: 3 meses - vários anos'
+        }
+    };
+
+    // Desenho da anatomia óssea com estilo neon melhorado e contornos arredondados
+    function drawBoneOutline(ctx, width, height) {
+        ctx.clearRect(0, 0, width, height);
+        
+        // Desenho do osso com estilo neon melhorado
+        ctx.beginPath();
+        
+        // Epífise proximal (arredondada)
+        ctx.moveTo(width * 0.25, height * 0.04);
+        ctx.bezierCurveTo(
+            width * 0.15, height * 0.04,
+            width * 0.15, height * 0.16,
+            width * 0.25, height * 0.16
+        );
+        
+        // Diáfise proximal
+        ctx.lineTo(width * 0.25, height * 0.20);
+        ctx.lineTo(width * 0.20, height * 0.30);
+        
+        // Diáfise
+        ctx.lineTo(width * 0.20, height * 0.70);
+        ctx.lineTo(width * 0.25, height * 0.80);
+        
+        // Diáfise distal
+        ctx.lineTo(width * 0.25, height * 0.84);
+        
+        // Epífise distal (arredondada)
+        ctx.bezierCurveTo(
+            width * 0.15, height * 0.84,
+            width * 0.15, height * 0.96,
+            width * 0.25, height * 0.96
+        );
+        
+        // Lado direito do osso
+        ctx.lineTo(width * 0.75, height * 0.96);
+        
+        // Epífise distal direita
+        ctx.bezierCurveTo(
+            width * 0.85, height * 0.96,
+            width * 0.85, height * 0.84,
+            width * 0.75, height * 0.84
+        );
+        
+        // Diáfise distal direita
+        ctx.lineTo(width * 0.75, height * 0.80);
+        ctx.lineTo(width * 0.80, height * 0.70);
+        
+        // Diáfise direita
+        ctx.lineTo(width * 0.80, height * 0.30);
+        ctx.lineTo(width * 0.75, height * 0.20);
+        
+        // Diáfise proximal direita
+        ctx.lineTo(width * 0.75, height * 0.16);
+        
+        // Epífise proximal direita
+        ctx.bezierCurveTo(
+            width * 0.85, height * 0.16,
+            width * 0.85, height * 0.04,
+            width * 0.75, height * 0.04
+        );
+        
+        ctx.closePath();
+        
+        // Preenchimento gradiente com efeito de profundidade
+        const gradient = ctx.createLinearGradient(0, 0, width, 0);
+        gradient.addColorStop(0, 'rgba(40, 40, 80, 0.8)');
+        gradient.addColorStop(0.5, 'rgba(70, 70, 120, 0.8)');
+        gradient.addColorStop(1, 'rgba(40, 40, 80, 0.8)');
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        
+        // Contorno neon com múltiplas camadas para efeito de brilho
+        ctx.strokeStyle = 'rgba(0, 243, 255, 0.2)';
+        ctx.lineWidth = 12;
+        ctx.stroke();
+        
+        ctx.strokeStyle = 'rgba(0, 243, 255, 0.4)';
+        ctx.lineWidth = 8;
+        ctx.stroke();
+        
+        ctx.strokeStyle = '#00f3ff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        
+        // Destacar as fisas (placas de crescimento)
+        ctx.beginPath();
+        ctx.moveTo(width * 0.30, height * 0.16);
+        ctx.lineTo(width * 0.30, height * 0.20);
+        ctx.moveTo(width * 0.70, height * 0.16);
+        ctx.lineTo(width * 0.70, height * 0.20);
+        ctx.moveTo(width * 0.30, height * 0.80);
+        ctx.lineTo(width * 0.30, height * 0.84);
+        ctx.moveTo(width * 0.70, height * 0.80);
+        ctx.lineTo(width * 0.70, height * 0.84);
+        
+        ctx.strokeStyle = '#ffff00';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+    
+    // Inicialização da anatomia óssea
+    const boneAnatomyCanvas = document.getElementById('boneAnatomyCanvas');
+    if (boneAnatomyCanvas) {
+        const ctx = boneAnatomyCanvas.getContext('2d');
+        const parent = boneAnatomyCanvas.parentElement;
+        boneAnatomyCanvas.width = parent.clientWidth;
+        boneAnatomyCanvas.height = 384;
+        drawBoneOutline(ctx, boneAnatomyCanvas.width, boneAnatomyCanvas.height);
+
+        const regions = document.querySelectorAll('.bone-region');
+        const infoBox = document.getElementById('anatomy-info-box');
+        const infoTitle = document.getElementById('anatomy-title');
+        const infoText = document.getElementById('anatomy-text');
+        const anatomyButtons = document.querySelectorAll('.anatomy-btn');
+
+        // Função para destacar uma região
+        const highlightRegion = (regionId) => {
+            regions.forEach(region => {
+                region.classList.remove('active');
+                if (region.dataset.region === regionId || regionId === 'all') {
+                    region.classList.add('active');
+                }
+            });
+            
+            infoTitle.textContent = anatomyData[regionId].title;
+            infoText.textContent = anatomyData[regionId].text;
+            infoBox.style.opacity = 1;
+            
+            // Atualizar botões ativos
+            anatomyButtons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.region === regionId) {
+                    btn.classList.add('active');
+                }
+            });
+        };
+        
+        // Adicionar interatividade às regiões
+        regions.forEach(region => {
+            region.addEventListener('mouseenter', () => highlightRegion(region.dataset.region));
+            region.addEventListener('click', () => highlightRegion(region.dataset.region));
+        });
+        
+        // Adicionar interatividade aos botões
+        anatomyButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                highlightRegion(btn.dataset.region);
+                
+                // Se for uma região específica, destacar também no canvas
+                if (btn.dataset.region !== 'all') {
+                    const regionElement = document.querySelector(`[data-region="${btn.dataset.region}"]`);
+                    if (regionElement) {
+                        regionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+            });
+        });
+        
+        // Inicializar com a visão geral
+        highlightRegion('all');
+    }
+
+    // Visualização dos tipos de fratura
+    const fractureTypeCanvas = document.getElementById('fractureTypeCanvas');
+    if (fractureTypeCanvas) {
+        const ctx = fractureTypeCanvas.getContext('2d');
+        const parent = fractureTypeCanvas.parentElement;
+        fractureTypeCanvas.width = parent.clientWidth;
+        fractureTypeCanvas.height = 384;
+        
+        const drawFractureLine = (type) => {
+            drawBoneOutline(ctx, fractureTypeCanvas.width, fractureTypeCanvas.height);
+            ctx.beginPath();
+            
+            // Cores diferentes para cada tipo de fratura
+            switch(type) {
+                case 'transversa': ctx.strokeStyle = '#39ff14'; break;
+                case 'obliqua': ctx.strokeStyle = '#00f3ff'; break;
+                case 'espiral': ctx.strokeStyle = '#bf00ff'; break;
+                case 'cominutiva': ctx.strokeStyle = '#ff00ff'; break;
+                case 'longitudinal': ctx.strokeStyle = '#ffff00'; break;
+            }
+            
+            ctx.lineWidth = 4;
+            const w = fractureTypeCanvas.width;
+            const h = fractureTypeCanvas.height;
+
+            switch (type) {
+                case 'transversa':
+                    ctx.moveTo(w * 0.35, h * 0.5);
+                    ctx.lineTo(w * 0.65, h * 0.5);
+                    break;
+                case 'obliqua':
+                    ctx.moveTo(w * 0.35, h * 0.4);
+                    ctx.lineTo(w * 0.65, h * 0.6);
+                    break;
+                case 'espiral':
+                    ctx.moveTo(w * 0.35, h * 0.4);
+                    for (let i = 0; i < 5; i++) {
+                        ctx.bezierCurveTo(
+                            w * (0.4 + i * 0.05), h * (0.45 + i * 0.03),
+                            w * (0.5 + i * 0.03), h * (0.5 + i * 0.04),
+                            w * (0.55 + i * 0.05), h * (0.55 + i * 0.03)
+                        );
+                    }
+                    break;
+                case 'cominutiva':
+                    // Linha principal
+                    ctx.moveTo(w * 0.35, h * 0.45);
+                    ctx.lineTo(w * 0.65, h * 0.55);
+                    // Fragmentos
+                    ctx.moveTo(w * 0.45, h * 0.47);
+                    ctx.lineTo(w * 0.5, h * 0.6);
+                    ctx.moveTo(w * 0.55, h * 0.43);
+                    ctx.lineTo(w * 0.6, h * 0.52);
+                    break;
+                case 'longitudinal':
+                    ctx.moveTo(w * 0.5, h * 0.2);
+                    ctx.lineTo(w * 0.5, h * 0.8);
+                    break;
+            }
+            ctx.stroke();
+            
+            // Efeito de brilho neon
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.lineWidth = 8;
+            ctx.stroke();
+        };
+        
+        // Desenho inicial
+        drawBoneOutline(ctx, fractureTypeCanvas.width, fractureTypeCanvas.height);
+        
+        // Interatividade com os botões
+        document.querySelectorAll('.fracture-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const type = btn.dataset.type;
+                drawFractureLine(type);
+
+                document.querySelector('#fracture-title').textContent = fractureData[type].title;
+                document.querySelector('#fracture-text').textContent = fractureData[type].text;
+                
+                const infoBox = document.querySelector('#fracture-info-box');
+                infoBox.classList.add('fade-in');
+                setTimeout(() => infoBox.classList.remove('fade-in'), 500);
+
+                document.querySelectorAll('.fracture-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+    }
+
+    // Visualização do processo de cicatrização
+    const healingCanvas = document.getElementById('healingCanvas');
+    if (healingCanvas) {
+        const ctx = healingCanvas.getContext('2d');
+        const parent = healingCanvas.parentElement;
+        healingCanvas.width = parent.clientWidth;
+        healingCanvas.height = 384;
+
+        const drawHealingStage = (phase) => {
+            drawBoneOutline(ctx, healingCanvas.width, healingCanvas.height);
+            const w = healingCanvas.width;
+            const h = healingCanvas.height;
+
+            // Desenhar a fratura base
+            ctx.beginPath();
+            ctx.strokeStyle = '#ff00ff';
+            ctx.lineWidth = 3;
+            ctx.moveTo(w * 0.35, h * 0.48);
+            ctx.lineTo(w * 0.65, h * 0.52);
+            ctx.stroke();
+            
+            // Efeitos específicos para cada fase
+            ctx.beginPath();
+            switch (phase) {
+                case 'inflamatoria':
+                    // Hematoma
+                    ctx.fillStyle = 'rgba(255, 0, 0, 0.4)';
+                    ctx.ellipse(w * 0.5, h * 0.5, w * 0.2, h * 0.1, 0, 0, 2 * Math.PI);
+                    ctx.fill();
+                    
+                    // Efeito de pulso para o hematoma
+                    ctx.strokeStyle = 'rgba(255, 0, 0, 0.6)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    break;
+                    
+                case 'reparadora':
+                    // Calo
+                    ctx.fillStyle = 'rgba(57, 255, 20, 0.4)';
+                    ctx.ellipse(w * 0.5, h * 0.5, w * 0.25, h * 0.15, 0, 0, 2 * Math.PI);
+                    ctx.fill();
+                    
+                    // Efeito de brilho para o calo
+                    ctx.strokeStyle = 'rgba(57, 255, 20, 0.6)';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                    break;
+                    
+                case 'remodelacao':
+                    // Osso quase totalmente reparado com pequenas imperfeições
+                    ctx.fillStyle = 'rgba(0, 243, 255, 0.3)';
+                    ctx.ellipse(w * 0.5, h * 0.5, w * 0.22, h * 0.12, 0, 0, 2 * Math.PI);
+                    ctx.fill();
+                    
+                    // Linha de fratura quase imperceptível
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(0, 243, 255, 0.7)';
+                    ctx.setLineDash([5, 3]);
+                    ctx.lineWidth = 1;
+                    ctx.moveTo(w * 0.35, h * 0.48);
+                    ctx.lineTo(w * 0.65, h * 0.52);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    break;
+            }
+        };
+
+        const updateHealingSection = (phase) => {
+            document.querySelector('#healing-title').textContent = healingData[phase].title;
+            document.querySelector('#healing-text').textContent = healingData[phase].text;
+            document.querySelector('#healing-timeline').textContent = healingData[phase].timeline;
+            
+            const infoBox = document.querySelector('#healing-info-box');
+            infoBox.classList.add('fade-in');
+            setTimeout(() => infoBox.classList.remove('fade-in'), 500);
+            
+            drawHealingStage(phase);
+
+            document.querySelectorAll('.healing-phase-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.healing-phase-btn[data-phase="${phase}"]`).classList.add('active');
+        };
+
+        document.querySelectorAll('.healing-phase-btn').forEach(btn => {
+            btn.addEventListener('click', () => updateHealingSection(btn.dataset.phase));
+        });
+        
+        // Inicializar com a primeira fase
+        updateHealingSection('inflamatoria');
+    }
+
+    // Visualização de radiografias
+    const radiographyCanvas = document.getElementById('radiographyCanvas');
+    if(radiographyCanvas) {
+        const ctx = radiographyCanvas.getContext('2d');
+        const parent = radiographyCanvas.parentElement;
+        radiographyCanvas.width = parent.clientWidth;
+        radiographyCanvas.height = 320;
+        const w = radiographyCanvas.width;
+        const h = radiographyCanvas.height;
+        
+        const drawRadiography = (view) => {
+            ctx.clearRect(0, 0, w, h);
+            
+            // Fundo de radiografia
+            ctx.fillStyle = 'rgba(200, 200, 200, 0.1)';
+            ctx.fillRect(0, 0, w, h);
+            
+            // Osso
+            const boneWidth = view === 'ap' ? w * 0.3 : w * 0.2;
+            ctx.fillStyle = 'rgba(150, 150, 150, 0.8)';
+            ctx.fillRect((w - boneWidth) / 2, h * 0.1, boneWidth, h * 0.8);
+            
+            // Linha de fratura
+            ctx.beginPath();
+            ctx.strokeStyle = '#ff0000';
+            ctx.lineWidth = 3;
+            
+            if (view === 'ap') {
+                ctx.moveTo((w - boneWidth)/2, h*0.4);
+                ctx.lineTo((w + boneWidth)/2, h*0.6);
+            } else {
+                ctx.moveTo(w/2 - boneWidth/4, h*0.4);
+                ctx.lineTo(w/2 + boneWidth/4, h*0.6);
+            }
+            
+            ctx.stroke();
+            
+            // Efeito de raio-X
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+            
+            for(let i = 0; i < 20; i++) {
+                ctx.beginPath();
+                ctx.moveTo(Math.random() * w, 0);
+                ctx.lineTo(Math.random() * w, h);
+                ctx.stroke();
+            }
+        };
+        
+        drawRadiography('ap');
+
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const isAP = e.target.id === 'ap-view-btn';
+                drawRadiography(isAP ? 'ap' : 'profile');
+                
+                document.getElementById('radiography-info').textContent = isAP ? 
+                    "Simulação de uma fratura oblíqua na visão Anteroposterior (AP)." : 
+                    "Mesma fratura na visão de Perfil. Note a diferença na aparência da linha de fratura.";
+                
+                document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+    }
+    
+    // Visualização do tratamento com gesso
+    const castCanvas = document.getElementById('castCanvas');
+    if(castCanvas) {
+        const ctx = castCanvas.getContext('2d');
+        const w = castCanvas.width = castCanvas.parentElement.clientWidth;
+        const h = castCanvas.height = 128;
+        
+        // Gesso
+        ctx.fillStyle = 'rgba(200, 200, 200, 0.7)';
+        ctx.beginPath();
+        ctx.moveTo(w*0.1, h*0.3);
+        ctx.lineTo(w*0.9, h*0.2);
+        ctx.lineTo(w*0.85, h*0.8);
+        ctx.lineTo(w*0.15, h*0.7);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Efeito de textura
+        ctx.strokeStyle = 'rgba(150, 150, 150, 0.5)';
+        ctx.lineWidth = 1;
+        
+        for(let i = 0; i < 15; i++) {
+            ctx.beginPath();
+            ctx.moveTo(w*0.1 + i*5, h*0.3);
+            ctx.lineTo(w*0.15 + i*5, h*0.7);
+            ctx.stroke();
+        }
+    }
+
+    // Visualização da fixação interna
+    const internalFixationCanvas = document.getElementById('internalFixationCanvas');
+     if(internalFixationCanvas) {
+        const ctx = internalFixationCanvas.getContext('2d');
+        const w = internalFixationCanvas.width = 96;
+        const h = internalFixationCanvas.height = 128;
+        
+        // Osso
+        ctx.fillStyle = 'rgba(120, 120, 120, 0.8)';
+        ctx.fillRect(w*0.4, h*0.1, w*0.2, h*0.8);
+        
+        // Placa e parafusos
+        ctx.fillStyle = 'rgba(200, 200, 200, 0.9)';
+        ctx.fillRect(w*0.2, h*0.1, w*0.6, h*0.08);
+        
+        for(let i = 0; i < 4; i++) {
+            ctx.beginPath();
+            ctx.arc(w*0.3 + i*w*0.2, h*0.15, w*0.05, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Cabo do parafuso
+            ctx.strokeStyle = '#ccc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(w*0.3 + i*w*0.2, h*0.2);
+            ctx.lineTo(w*0.3 + i*w*0.2, h*0.7);
+            ctx.stroke();
+        }
+    }
+
+    // Visualização da fixação externa
+    const externalFixationCanvas = document.getElementById('externalFixationCanvas');
+    if(externalFixationCanvas) {
+        const ctx = externalFixationCanvas.getContext('2d');
+        const w = externalFixationCanvas.width = 96;
+        const h = externalFixationCanvas.height = 128;
+        
+        // Hastes externas
+        ctx.strokeStyle = '#ccc';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(w*0.2, h*0.2);
+        ctx.lineTo(w*0.2, h*0.8);
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.moveTo(w*0.8, h*0.2);
+        ctx.lineTo(w*0.8, h*0.8);
+        ctx.stroke();
+        
+        // Anéis
+        ctx.strokeStyle = '#39ff14';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(w/2, h*0.3, w*0.4, 0, 2 * Math.PI);
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.arc(w/2, h*0.7, w*0.4, 0, 2 * Math.PI);
+        ctx.stroke();
+        
+        // Hastes de conexão
+        ctx.strokeStyle = '#00f3ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(w*0.2, h*0.3);
+        ctx.lineTo(w*0.2, h*0.7);
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.moveTo(w*0.8, h*0.3);
+        ctx.lineTo(w*0.8, h*0.7);
+        ctx.stroke();
+        
+        // Osso
+        ctx.fillStyle = 'rgba(120, 120, 120, 0.8)';
+        ctx.fillRect(w*0.4, h*0.35, w*0.2, h*0.3);
+        
+        // Parafusos
+        ctx.fillStyle = '#ccc';
+        for(let i = 0; i < 4; i++) {
+            ctx.beginPath();
+            ctx.arc(i % 2 === 0 ? w*0.2 : w*0.8, h*(0.35 + i*0.1), w*0.03, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+    }
+
+    // Visualização do controle da dor
+    const painControlCanvas = document.getElementById('painControlCanvas');
+    if(painControlCanvas) {
+        const ctx = painControlCanvas.getContext('2d');
+        const w = painControlCanvas.width = painControlCanvas.parentElement.clientWidth;
+        const h = painControlCanvas.height = 128;
+        
+        // Seringa
+        ctx.fillStyle = 'rgba(200, 200, 200, 0.8)';
+        ctx.fillRect(w*0.3, h*0.2, w*0.4, h*0.6);
+        
+        // êmbolo
+        ctx.fillStyle = 'rgba(150, 150, 150, 0.9)';
+        ctx.fillRect(w*0.32, h*0.15, w*0.36, h*0.05);
+        
+        // Agulha
+        ctx.fillStyle = '#ccc';
+        ctx.beginPath();
+        ctx.moveTo(w*0.5, h*0.8);
+        ctx.lineTo(w*0.5, h*0.9);
+        ctx.lineTo(w*0.48, h*0.87);
+        ctx.lineTo(w*0.52, h*0.87);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Líquido (analgésico)
+        ctx.fillStyle = 'rgba(0, 243, 255, 0.5)';
+        ctx.fillRect(w*0.32, h*0.5, w*0.36, h*0.3);
+    }
+
+    // Navegação mobile
+    const mobileNav = document.getElementById('mobile-nav');
+    mobileNav.addEventListener('change', () => {
+        window.location.hash = mobileNav.value;
+        document.querySelector(mobileNav.value).scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Navegação e scroll suave
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('section');
+    
+    // Scroll suave para links de navegação
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+    
+    // Atualizar navegação durante o scroll
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 100) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === `#${current}`) {
+                link.classList.add('active');
+            }
+        });
+        
+        // Atualizar também o select mobile
+        mobileNav.value = `#${current}`;
+    });
+
+    // Inicializar a primeira seção como ativa
+    if (sections.length > 0) {
+        const firstSectionId = sections[0].getAttribute('id');
+        document.querySelector(`a[href="#${firstSectionId}"]`).classList.add('active');
+    }
+
+});
+</script>
+</body>
+</html>
